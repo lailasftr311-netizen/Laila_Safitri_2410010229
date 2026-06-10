@@ -1,0 +1,2635 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Major — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet"/>
+  <style>
+    /*
+      ================================================
+      STEP 1 — REVISI: LOGIN CERAH + ANIMASI PLAYFUL
+      ================================================
+      Perubahan dari versi sebelumnya:
+      - Background: gelap → cerah gradien kuning-biru (Pearl + Ocean palette)
+      - Font: Playfair → Nunito + Fredoka (lebih bulat & fun)
+      - Tambah: emoji melayang (floating emojis) dengan CSS keyframes
+      - Tambah: karakter maskot bergerak (bouncing)
+      - Form card: warna putih bersih dengan shadow warna-warni
+      - Tombol: gradient cerah dengan animasi wiggle
+      - Bubble dekorasi warna-warni di background
+      ================================================
+    */
+    :root {
+      --midnight : #122C4F;
+      --pearl    : #FBF9E4;
+      --noir     : #000000;
+      --ocean    : #5B88B2;
+      --ocean-light : #7aa8cc;
+      --font-fun  : 'Fredoka One', cursive;
+      --font-body : 'Nunito', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+
+    /* ===== BACKGROUND CERAH BERGRADIEN ===== */
+    body {
+      background: linear-gradient(135deg,
+        #FBF9E4 0%,       /* Pearl */
+        #d4eaf7 35%,      /* Ocean light */
+        #b8d9f0 60%,      /* Ocean medium */
+        #FBF9E4 100%      /* Pearl lagi */
+      );
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* ===== BUBBLE DEKORASI LATAR ===== */
+    /* Lingkaran-lingkaran warna sebagai hiasan background */
+    .bubble {
+      position: fixed;
+      border-radius: 50%;
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatBubble linear infinite;
+    }
+    .bubble.b1  { width:180px; height:180px; background:#5B88B2; top:5%;   left:3%;   animation-duration:12s; }
+    .bubble.b2  { width:120px; height:120px; background:#122C4F; top:20%;  right:5%;  animation-duration:9s;  animation-delay:-3s; }
+    .bubble.b3  { width:90px;  height:90px;  background:#7aa8cc; bottom:25%;left:8%;  animation-duration:14s; animation-delay:-6s; }
+    .bubble.b4  { width:200px; height:200px; background:#FBF9E4; bottom:5%; right:3%; animation-duration:11s; animation-delay:-2s; border:3px solid #5B88B2; }
+    .bubble.b5  { width:60px;  height:60px;  background:#122C4F; top:50%;  left:50%;  animation-duration:7s;  animation-delay:-4s; }
+    @keyframes floatBubble {
+      0%   { transform: translateY(0px) rotate(0deg);   }
+      33%  { transform: translateY(-40px) rotate(5deg); }
+      66%  { transform: translateY(20px) rotate(-5deg); }
+      100% { transform: translateY(0px) rotate(0deg);   }
+    }
+
+    /* ===== EMOJI MELAYANG ===== */
+    /* Emoji-emoji ini melayang naik dari bawah ke atas secara acak */
+    .float-emoji {
+      position: fixed;
+      font-size: 2rem;
+      pointer-events: none;
+      z-index: 0;
+      animation: riseUp linear infinite;
+      opacity: 0;
+    }
+    /* Posisi & timing masing-masing emoji */
+    .fe1  { left:8%;   animation-duration:6s;  animation-delay:0s;    font-size:2.4rem; }
+    .fe2  { left:18%;  animation-duration:8s;  animation-delay:-2s;   font-size:1.8rem; }
+    .fe3  { left:30%;  animation-duration:7s;  animation-delay:-4s;   font-size:2.2rem; }
+    .fe4  { left:42%;  animation-duration:9s;  animation-delay:-1s;   font-size:1.6rem; }
+    .fe5  { left:55%;  animation-duration:6.5s;animation-delay:-3s;   font-size:2rem;   }
+    .fe6  { left:65%;  animation-duration:8.5s;animation-delay:-5s;   font-size:2.4rem; }
+    .fe7  { left:75%;  animation-duration:7.5s;animation-delay:-1.5s; font-size:1.9rem; }
+    .fe8  { left:88%;  animation-duration:6s;  animation-delay:-3.5s; font-size:2.1rem; }
+    .fe9  { left:25%;  animation-duration:10s; animation-delay:-6s;   font-size:1.7rem; }
+    .fe10 { left:80%;  animation-duration:9.5s;animation-delay:-2.5s; font-size:2.3rem; }
+
+    @keyframes riseUp {
+      0%   { bottom:-60px; opacity:0;   transform: translateX(0)  rotate(0deg);   }
+      10%  { opacity:0.8; }
+      50%  { transform: translateX(20px) rotate(15deg);  }
+      90%  { opacity:0.5; }
+      100% { bottom:110vh; opacity:0;   transform: translateX(-20px) rotate(-10deg); }
+    }
+
+    /* ===== PAGE SYSTEM ===== */
+    .page { display:none; min-height:100vh; animation: pageIn 0.5s ease forwards; }
+    .page.active { display:flex; align-items:center; justify-content:center; min-height:100vh; }
+    @keyframes pageIn {
+      from { opacity:0; transform:scale(0.96); }
+      to   { opacity:1; transform:scale(1); }
+    }
+
+    /* ===== CONTAINER UTAMA LOGIN ===== */
+    #page-login.active {
+      flex-direction: column;
+      padding: 30px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== MASKOT / KARAKTER ATAS ===== */
+    .mascot-area {
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 2;
+    }
+    .mascot-bubble {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 8px 30px rgba(91,136,178,0.35), 0 0 0 8px rgba(91,136,178,0.12);
+      font-size: 52px;
+      animation: mascotBounce 2s ease-in-out infinite;
+      cursor: default;
+      user-select: none;
+      transition: transform 0.2s;
+    }
+    .mascot-bubble:hover { animation: mascotSpin 0.5s ease; }
+    @keyframes mascotBounce {
+      0%, 100% { transform: translateY(0) rotate(-3deg);  }
+      50%       { transform: translateY(-14px) rotate(3deg); }
+    }
+    @keyframes mascotSpin {
+      0%   { transform: rotate(0deg) scale(1);    }
+      50%  { transform: rotate(180deg) scale(1.2); }
+      100% { transform: rotate(360deg) scale(1);  }
+    }
+    .mascot-title {
+      font-family: var(--font-fun);
+      font-size: 2rem;
+      color: var(--midnight);
+      margin-top: 14px;
+      letter-spacing: 0.5px;
+    }
+    .mascot-title span { color: var(--ocean); }
+    .mascot-sub {
+      font-size: 13px;
+      color: var(--midnight);
+      opacity: 0.6;
+      margin-top: 4px;
+    }
+
+    /* ===== KARTU FORM ===== */
+    .login-card {
+      background: white;
+      border-radius: 28px;
+      padding: 36px 36px 32px;
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 2;
+      /* Shadow warna-warni */
+      box-shadow:
+        0 20px 60px rgba(91,136,178,0.25),
+        0 4px 16px rgba(18,44,79,0.12),
+        0 0 0 2px rgba(91,136,178,0.1);
+    }
+
+    /* Garis warna di atas kartu */
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 24px; right: 24px;
+      height: 4px;
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(90deg, var(--ocean), var(--midnight), var(--ocean));
+      background-size: 200%;
+      animation: shimmerBar 3s linear infinite;
+    }
+    @keyframes shimmerBar {
+      0%   { background-position: 0%; }
+      100% { background-position: 200%; }
+    }
+
+    /* ===== TAB LOGIN / DAFTAR ===== */
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      background: #f0f4f8;
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 28px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: var(--font-body);
+      color: #94a3b8;
+      border-radius: 10px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: all 0.25s;
+    }
+    .auth-tab.active {
+      background: white;
+      color: var(--midnight);
+      box-shadow: 0 3px 10px rgba(18,44,79,0.12);
+      animation: tabPop 0.2s ease;
+    }
+    @keyframes tabPop {
+      0%  { transform: scale(0.95); }
+      60% { transform: scale(1.04); }
+      100%{ transform: scale(1);    }
+    }
+
+    /* ===== FORM HEADING ===== */
+    .form-heading { margin-bottom: 22px; }
+    .form-heading h2 {
+      font-family: var(--font-fun);
+      font-size: 1.6rem;
+      color: var(--midnight);
+      margin-bottom: 4px;
+    }
+    .form-heading p { font-size: 13px; color: #64748b; }
+
+    /* ===== INPUT FIELD ===== */
+    .field-group { display:flex; flex-direction:column; gap:14px; margin-bottom:20px; }
+    .field-wrap { position: relative; }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--midnight);
+      opacity: 0.7;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .field-icon {
+      position: absolute;
+      left: 13px;
+      bottom: 12px;
+      font-size: 18px;
+      pointer-events: none;
+    }
+    .field-input {
+      width: 100%;
+      padding: 12px 14px 12px 42px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      color: var(--midnight);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .field-input::placeholder { color: #cbd5e1; font-weight: 400; }
+    .field-input:focus {
+      border-color: var(--ocean);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(91,136,178,0.15);
+    }
+
+    /* ===== TOMBOL ===== */
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--ocean) 0%, var(--midnight) 100%);
+      border: none;
+      border-radius: 14px;
+      color: white;
+      font-family: var(--font-fun);
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 6px 20px rgba(91,136,178,0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(91,136,178,0.5);
+    }
+    .btn-primary:active {
+      transform: scale(0.97) translateY(0);
+      animation: btnWiggle 0.3s ease;
+    }
+    @keyframes btnWiggle {
+      0%,100%{ transform:rotate(0deg); }
+      25%    { transform:rotate(-2deg); }
+      75%    { transform:rotate(2deg); }
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      background: #f0f7ff;
+      border: 2px dashed var(--ocean-light);
+      border-radius: 14px;
+      color: var(--ocean);
+      font-family: var(--font-fun);
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 10px;
+    }
+    .btn-secondary:hover {
+      background: var(--ocean);
+      color: white;
+      border-style: solid;
+      border-color: var(--ocean);
+      transform: translateY(-1px);
+    }
+
+    /* ===== PESAN ERROR / SUKSES ===== */
+    .error-msg {
+      display: none;
+      background: #fff0f0;
+      border: 2px solid #fca5a5;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #dc2626;
+      margin-bottom: 14px;
+      animation: shake 0.4s ease;
+    }
+    @keyframes shake {
+      0%,100%{ transform:translateX(0); }
+      20%    { transform:translateX(-8px); }
+      40%    { transform:translateX(8px); }
+      60%    { transform:translateX(-5px); }
+      80%    { transform:translateX(5px); }
+    }
+    .error-msg.show { display:block; }
+
+    .success-msg {
+      display: none;
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #16a34a;
+      margin-bottom: 14px;
+      animation: popIn 0.3s ease;
+    }
+    @keyframes popIn {
+      0%  { transform:scale(0.8); opacity:0; }
+      60% { transform:scale(1.05); }
+      100%{ transform:scale(1); opacity:1; }
+    }
+    .success-msg.show { display:block; }
+
+    /* ===== BADGE BAWAH ===== */
+    .course-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #e8f4fd, #eef7ff);
+      border: 2px solid rgba(91,136,178,0.2);
+      border-radius: 14px;
+    }
+    .course-badge .cb-emoji { font-size: 24px; animation: spinSlow 6s linear infinite; }
+    @keyframes spinSlow {
+      0%   { transform: rotate(0deg);   }
+      100% { transform: rotate(360deg); }
+    }
+    .course-badge .cb-text { font-size: 11.5px; color: #64748b; line-height: 1.6; }
+    .course-badge .cb-text strong { display:block; color: var(--midnight); font-size:12.5px; font-weight:800; }
+
+    /* ===== HALAMAN DATA DIRI ===== */
+    /*
+      STEP 2 — HALAMAN PROFIL / DATA DIRI
+      Yang baru di sini:
+      - Layout scroll penuh (bukan centered card kecil)
+      - Step indicator di atas (Langkah 1 dari 3)
+      - Form grid 2 kolom untuk desktop
+      - Select dropdown dengan styling custom
+      - Tombol Lanjut yang menyimpan data ke localStorage
+    */
+    #page-profile.active {
+      align-items: flex-start;
+      justify-content: center;
+      padding: 30px 20px 60px;
+    }
+
+    .profile-wrapper {
+      width: 100%;
+      max-width: 680px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Header halaman profil */
+    .profile-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .step-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: white;
+      border: 2px solid rgba(91,136,178,0.25);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ocean);
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+    .step-dot {
+      display: flex; gap: 5px;
+    }
+    .step-dot span {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+    .step-dot span.on { background: var(--ocean); }
+
+    .profile-header h2 {
+      font-family: var(--font-fun);
+      font-size: 1.9rem;
+      color: var(--midnight);
+      margin-bottom: 6px;
+    }
+    .profile-header p { font-size: 13.5px; color: #64748b; }
+
+    /* Kartu section form */
+    .form-section {
+      background: white;
+      border-radius: 22px;
+      padding: 26px 28px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 30px rgba(91,136,178,0.12), 0 0 0 1.5px rgba(91,136,178,0.08);
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-fun);
+      font-size: 1.1rem;
+      color: var(--midnight);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed rgba(91,136,178,0.2);
+    }
+    .section-title .sec-icon {
+      font-size: 1.4rem;
+      background: linear-gradient(135deg,#e8f4fd,#d4eaf7);
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Grid 2 kolom */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .form-grid .span2 { grid-column: span 2; }
+
+    /* Field label & input (reuse style + tambah select) */
+    .pf-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--midnight);
+      opacity: 0.65;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .pf-input, .pf-select {
+      width: 100%;
+      padding: 11px 14px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 11px;
+      color: var(--midnight);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+    }
+    .pf-input::placeholder { color: #cbd5e1; font-weight: 400; }
+    .pf-input:focus, .pf-select:focus {
+      border-color: var(--ocean);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(91,136,178,0.12);
+    }
+    /* Panah custom untuk select */
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: '▾';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ocean);
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .pf-select { cursor: pointer; padding-right: 32px; }
+
+    /* Radio group untuk jenis kelamin */
+    .radio-group {
+      display: flex;
+      gap: 10px;
+    }
+    .radio-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #64748b;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .radio-pill input { display: none; }
+    .radio-pill:has(input:checked) {
+      border-color: var(--ocean);
+      background: linear-gradient(135deg,#e8f4fd,#d4eaf7);
+      color: var(--midnight);
+      box-shadow: 0 0 0 3px rgba(91,136,178,0.12);
+    }
+
+    /* Tombol Lanjut */
+    .btn-lanjut {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--ocean) 0%, var(--midnight) 100%);
+      border: none;
+      border-radius: 16px;
+      color: white;
+      font-family: var(--font-fun);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 24px rgba(91,136,178,0.35);
+      letter-spacing: 0.3px;
+    }
+    .btn-lanjut:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(91,136,178,0.45);
+    }
+    .btn-lanjut:active { transform: scale(0.98); }
+
+    /* Error banner di halaman profil */
+    #profile-error {
+      display: none;
+      background: #fff0f0;
+      border: 2px solid #fca5a5;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #dc2626;
+      margin-bottom: 16px;
+      animation: shake 0.4s ease;
+    }
+    #profile-error.show { display: block; }
+
+    /* Tombol logout kecil di pojok */
+    .btn-logout-sm {
+      background: none;
+      border: 2px solid rgba(91,136,178,0.3);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-logout-sm:hover {
+      background: #fff0f0;
+      border-color: #fca5a5;
+      color: #dc2626;
+    }
+
+    /* ===== HALAMAN KUESIONER (placeholder) ===== */
+    #page-quiz.active {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .span2 { grid-column: span 1; }
+      .login-card { padding: 28px 22px 26px; border-radius: 22px; }
+      .mascot-title { font-size: 1.6rem; }
+      .quiz-card { padding: 24px 18px 20px; }
+      .quiz-question { font-size: 1.1rem; }
+      .quiz-topbar { padding: 12px 16px; }
+    }
+
+    /* ===================================================
+       STEP 3 — CSS HALAMAN KUESIONER
+    =================================================== */
+    #page-quiz.active {
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .quiz-topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: white;
+      box-shadow: 0 2px 12px rgba(91,136,178,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .quiz-step-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ocean);
+      letter-spacing: 0.4px;
+    }
+    .quiz-counter {
+      font-family: var(--font-fun);
+      font-size: 1rem;
+      color: var(--midnight);
+      background: linear-gradient(135deg,#e8f4fd,#d4eaf7);
+      border: 2px solid rgba(91,136,178,0.2);
+      border-radius: 10px;
+      padding: 5px 14px;
+    }
+    .quiz-progress-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px 8px;
+      background: white;
+      border-bottom: 1px solid #f0f4f8;
+    }
+    .quiz-progress-track {
+      flex: 1;
+      height: 10px;
+      background: #e8f0f8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .quiz-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--ocean), var(--midnight));
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .quiz-progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%; width: 60%; height: 100%;
+      background: linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent);
+      animation: shimmerBar 2s linear infinite;
+    }
+    .quiz-progress-pct {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ocean);
+      min-width: 34px;
+      text-align: right;
+    }
+    .quiz-body {
+      width: 100%;
+      max-width: 640px;
+      padding: 28px 20px 60px;
+    }
+    .quiz-card {
+      background: white;
+      border-radius: 24px;
+      padding: 32px 30px 28px;
+      box-shadow: 0 12px 40px rgba(91,136,178,0.15), 0 0 0 1.5px rgba(91,136,178,0.08);
+    }
+    .quiz-card.slide-in {
+      animation: cardSlideIn 0.35s cubic-bezier(0.4,0,0.2,1) forwards;
+    }
+    .quiz-card.slide-out {
+      animation: cardSlideOut 0.25s cubic-bezier(0.4,0,0.2,1) forwards;
+    }
+    @keyframes cardSlideIn {
+      from { opacity:0; transform: translateX(50px) scale(0.97); }
+      to   { opacity:1; transform: translateX(0)    scale(1);    }
+    }
+    @keyframes cardSlideIn-rev {
+      from { opacity:0; transform: translateX(-50px) scale(0.97); }
+      to   { opacity:1; transform: translateX(0)     scale(1);    }
+    }
+    @keyframes cardSlideOut {
+      from { opacity:1; transform: translateX(0);     }
+      to   { opacity:0; transform: translateX(-50px); }
+    }
+    .quiz-category {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg,#e8f4fd,#d4eaf7);
+      border: 1.5px solid rgba(91,136,178,0.25);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ocean);
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+    .quiz-qnum {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .quiz-question {
+      font-family: var(--font-fun);
+      font-size: 1.3rem;
+      color: var(--midnight);
+      line-height: 1.45;
+      margin-bottom: 26px;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 28px;
+    }
+    .quiz-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+      font-weight: 600;
+      color: #475569;
+      text-align: left;
+      line-height: 1.45;
+      width: 100%;
+      animation: optionFadeIn 0.3s ease both;
+    }
+    .quiz-option:nth-child(1){ animation-delay:0.05s; }
+    .quiz-option:nth-child(2){ animation-delay:0.10s; }
+    .quiz-option:nth-child(3){ animation-delay:0.15s; }
+    .quiz-option:nth-child(4){ animation-delay:0.20s; }
+    @keyframes optionFadeIn {
+      from { opacity:0; transform:translateY(10px); }
+      to   { opacity:1; transform:translateY(0);    }
+    }
+    .quiz-option:hover {
+      border-color: var(--ocean-light);
+      background: #f0f7ff;
+      color: var(--midnight);
+      transform: translateX(4px);
+    }
+    .quiz-option.selected {
+      border-color: var(--ocean);
+      background: linear-gradient(135deg,#e8f4fd,#d4eaf7);
+      color: var(--midnight);
+      box-shadow: 0 0 0 4px rgba(91,136,178,0.12);
+    }
+    .opt-label {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      display: flex; align-items:center; justify-content:center;
+      font-size: 12px; font-weight:800; color:#64748b;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .quiz-option.selected .opt-label { background: var(--ocean); color: white; }
+    .quiz-nav { display:flex; gap:12px; }
+    .btn-prev {
+      flex: 1; padding:13px;
+      background: white; border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      font-family: var(--font-body); font-size:14px; font-weight:700; color:#64748b;
+      cursor:pointer; transition:all 0.2s;
+    }
+    .btn-prev:hover { border-color:var(--ocean); color:var(--ocean); }
+    .btn-prev:disabled { opacity:0.35; cursor:not-allowed; }
+    .btn-next {
+      flex: 2; padding:13px;
+      background: linear-gradient(135deg,var(--ocean),var(--midnight));
+      border: none; border-radius:14px;
+      font-family: var(--font-fun); font-size:1rem; color:white;
+      cursor:pointer; transition:all 0.2s;
+      box-shadow: 0 6px 20px rgba(91,136,178,0.35);
+      letter-spacing: 0.3px;
+    }
+    .btn-next:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(91,136,178,0.45); }
+    .btn-next:active { transform:scale(0.97); }
+    .quiz-hint {
+      text-align:center; margin-top:12px;
+      font-size:13px; font-weight:700; color:#f59e0b;
+      animation: bounce2 0.6s ease infinite alternate;
+    }
+    @keyframes bounce2 {
+      from { transform:translateY(0); }
+      to   { transform:translateY(-4px); }
+    }
+
+    /* ===================================================
+       STEP 4 — CSS HALAMAN HASIL
+    =================================================== */
+    #page-result.active {
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0;
+    }
+    .result-body {
+      width: 100%;
+      max-width: 700px;
+      padding: 24px 20px 80px;
+    }
+
+    /* Hero section */
+    .result-hero {
+      background: linear-gradient(135deg, var(--midnight) 0%, #1a3d6e 60%, var(--ocean) 100%);
+      border-radius: 26px;
+      padding: 40px 30px 36px;
+      text-align: center;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 16px 48px rgba(18,44,79,0.35);
+    }
+    .hero-confetti {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 8px; height: 8px;
+      border-radius: 2px;
+      animation: confettiFall linear infinite;
+      opacity: 0.7;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg);   opacity:1; }
+      100% { transform: translateY(320px) rotate(720deg); opacity:0; }
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px;
+      padding: 5px 16px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 18px;
+      letter-spacing: 0.5px;
+    }
+    .hero-emoji {
+      font-size: 4.5rem;
+      margin-bottom: 10px;
+      display: block;
+      animation: mascotBounce 2s ease-in-out infinite;
+    }
+    .hero-judul {
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .hero-jurusan {
+      font-family: var(--font-fun);
+      font-size: 2.2rem;
+      color: white;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+    .hero-pct {
+      font-family: var(--font-fun);
+      font-size: 3.5rem;
+      color: #7dd3fc;
+      margin-bottom: 14px;
+      line-height: 1;
+    }
+    .hero-desc {
+      font-size: 13.5px;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.7;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* Label section */
+    .section-label {
+      font-family: var(--font-fun);
+      font-size: 1.1rem;
+      color: var(--midnight);
+      margin-bottom: 14px;
+    }
+
+    /* Top 3 grid */
+    .top3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .top3-card {
+      background: white;
+      border-radius: 18px;
+      padding: 20px 14px 16px;
+      text-align: center;
+      box-shadow: 0 6px 24px rgba(91,136,178,0.12);
+      border: 2px solid transparent;
+      transition: transform 0.2s;
+      animation: popIn 0.4s ease both;
+    }
+    .top3-card:nth-child(1){ animation-delay:0.05s; border-color: #fbbf24; }
+    .top3-card:nth-child(2){ animation-delay:0.15s; border-color: #94a3b8; }
+    .top3-card:nth-child(3){ animation-delay:0.25s; border-color: #b45309; }
+    .top3-card:hover { transform: translateY(-4px); }
+    .top3-rank {
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+    .top3-name {
+      font-family: var(--font-fun);
+      font-size: 0.88rem;
+      color: var(--midnight);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .top3-pct {
+      font-family: var(--font-fun);
+      font-size: 1.4rem;
+      color: var(--ocean);
+    }
+
+    /* Kartu umum */
+    .result-card {
+      background: white;
+      border-radius: 22px;
+      padding: 26px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 28px rgba(91,136,178,0.1);
+    }
+
+    /* Bar chart */
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+    .bar-label {
+      width: 130px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--midnight);
+      flex-shrink: 0;
+      text-align: right;
+    }
+    .bar-track {
+      flex: 1;
+      height: 14px;
+      background: #f0f4f8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--ocean), var(--midnight));
+      width: 0%;
+      transition: width 1s cubic-bezier(0.4,0,0.2,1);
+    }
+    .bar-fill.top1 { background: linear-gradient(90deg,#f59e0b,#d97706); }
+    .bar-pct {
+      width: 38px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ocean);
+      text-align: left;
+    }
+
+    /* Detail jurusan */
+    .detail-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .detail-chip {
+      background: #f0f7ff;
+      border: 1.5px solid rgba(91,136,178,0.2);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .detail-chip .dc-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .detail-chip .dc-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--midnight);
+      line-height: 1.4;
+    }
+    .detail-prospek {
+      background: linear-gradient(135deg,#e8f4fd,#d4eaf7);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .detail-prospek .dp-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ocean);
+      margin-bottom: 8px;
+      letter-spacing: 0.4px;
+    }
+    .prospek-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .prospek-tag {
+      background: white;
+      border: 1.5px solid rgba(91,136,178,0.25);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--midnight);
+    }
+
+    /* Universitas grid */
+    .univ-grid { display: flex; flex-direction: column; gap: 14px; }
+    .univ-card {
+      display: flex;
+      gap: 14px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      transition: all 0.2s;
+      animation: optionFadeIn 0.4s ease both;
+    }
+    .univ-card:hover {
+      border-color: var(--ocean);
+      background: #f0f7ff;
+      transform: translateX(4px);
+    }
+    .univ-emoji {
+      font-size: 2.2rem;
+      flex-shrink: 0;
+      width: 50px; height: 50px;
+      background: white;
+      border-radius: 12px;
+      display: flex; align-items:center; justify-content:center;
+      box-shadow: 0 2px 8px rgba(91,136,178,0.12);
+    }
+    .univ-info { flex: 1; }
+    .univ-name {
+      font-family: var(--font-fun);
+      font-size: 1rem;
+      color: var(--midnight);
+      margin-bottom: 3px;
+    }
+    .univ-kota {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ocean);
+      margin-bottom: 6px;
+    }
+    .univ-desc {
+      font-size: 12.5px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+    .univ-tipe {
+      display: inline-block;
+      background: linear-gradient(135deg,var(--ocean),var(--midnight));
+      color: white;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-top: 7px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Tombol aksi bawah */
+    .result-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .btn-action-outline {
+      flex: 1;
+      min-width: 130px;
+      padding: 13px;
+      background: white;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .btn-action-outline:hover { border-color:var(--ocean); color:var(--ocean); }
+    .btn-action-primary {
+      flex: 2;
+      min-width: 180px;
+      padding: 13px;
+      background: linear-gradient(135deg,var(--ocean),var(--midnight));
+      border: none;
+      border-radius: 14px;
+      font-family: var(--font-fun);
+      font-size: 1rem;
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 6px 20px rgba(91,136,178,0.3);
+    }
+    .btn-action-primary:hover { transform:translateY(-2px); }
+
+    @media (max-width:600px) {
+      .top3-grid { grid-template-columns: 1fr; }
+      .detail-info { grid-template-columns: 1fr; }
+      .bar-label { width: 100px; font-size:11px; }
+      .result-hero { padding: 30px 20px; }
+      .hero-jurusan { font-size:1.7rem; }
+      .hero-pct { font-size:2.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== BUBBLE DEKORASI LATAR ===== -->
+  <div class="bubble b1"></div>
+  <div class="bubble b2"></div>
+  <div class="bubble b3"></div>
+  <div class="bubble b4"></div>
+  <div class="bubble b5"></div>
+
+  <!-- ===== EMOJI MELAYANG ===== -->
+  <!--
+    Emoji-emoji ini "melayang" naik dari bawah ke atas
+    menggunakan animasi CSS @keyframes riseUp
+    Setiap emoji punya delay berbeda biar terlihat acak
+  -->
+  <div class="float-emoji fe1">🎓</div>
+  <div class="float-emoji fe2">📚</div>
+  <div class="float-emoji fe3">💡</div>
+  <div class="float-emoji fe4">🧠</div>
+  <div class="float-emoji fe5">🏫</div>
+  <div class="float-emoji fe6">✨</div>
+  <div class="float-emoji fe7">🎯</div>
+  <div class="float-emoji fe8">📊</div>
+  <div class="float-emoji fe9">🚀</div>
+  <div class="float-emoji fe10">🌟</div>
+
+
+  <!-- ================================================
+       HALAMAN LOGIN
+  ================================================ -->
+  <div id="page-login" class="page active">
+
+    <!-- MASKOT / HERO ATAS -->
+    <div class="mascot-area">
+      <!-- Klik maskot untuk animasi spin! -->
+      <div class="mascot-bubble" onclick="this.style.animation='none'; void this.offsetWidth; this.style.animation='mascotSpin 0.5s ease'">
+        🎓
+      </div>
+      <div class="mascot-title">Smart <span>Major</span> 🎯</div>
+      <div class="mascot-sub">Temukan jurusan impianmu dengan AI · Naive Bayes</div>
+    </div>
+
+    <!-- KARTU FORM -->
+    <div class="login-card">
+
+      <!-- Tab switch -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">👋 Masuk</button>
+        <button class="auth-tab"        onclick="switchTab('register')">✨ Daftar</button>
+      </div>
+
+      <!-- ======== FORM LOGIN ======== -->
+      <div id="form-login">
+        <div class="form-heading">
+          <h2>Halo, lagi nih! 👋</h2>
+          <p>Masuk untuk lanjut tes jurusanmu</p>
+        </div>
+
+        <div id="login-error"   class="error-msg">❌ Email atau kata sandi salah!</div>
+        <div id="login-success" class="success-msg">🎉 Berhasil masuk! Siap-siap ya...</div>
+
+        <div class="field-group">
+          <div class="field-wrap">
+            <label class="field-label">📧 Email</label>
+            <span class="field-icon">✉️</span>
+            <input id="login-email" class="field-input" type="email" placeholder="nama@email.com"/>
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">🔒 Kata Sandi</label>
+            <span class="field-icon">🔑</span>
+            <input id="login-pass" class="field-input" type="password" placeholder="Kata sandi kamu"/>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="doLogin()">Masuk ke Sistem 🚀</button>
+        <button class="btn-secondary" onclick="switchTab('register')">Belum punya akun? Daftar gratis! ✨</button>
+      </div>
+
+      <!-- ======== FORM REGISTER ======== -->
+      <div id="form-register" style="display:none">
+        <div class="form-heading">
+          <h2>Buat Akun Baru 🌟</h2>
+          <p>Gratis! Mulai perjalanan karier kamu</p>
+        </div>
+
+        <div id="reg-error"   class="error-msg"></div>
+        <div id="reg-success" class="success-msg">🎊 Akun berhasil dibuat! Silakan masuk.</div>
+
+        <div class="field-group">
+          <div class="field-wrap">
+            <label class="field-label">👤 Nama Lengkap</label>
+            <span class="field-icon">😊</span>
+            <input id="reg-name"  class="field-input" type="text" placeholder="Nama kamu"/>
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">📧 Email</label>
+            <span class="field-icon">✉️</span>
+            <input id="reg-email" class="field-input" type="email" placeholder="nama@email.com"/>
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">🔒 Kata Sandi</label>
+            <span class="field-icon">🔑</span>
+            <input id="reg-pass"  class="field-input" type="password" placeholder="Min. 6 karakter"/>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="doRegister()">Daftar Sekarang 🎯</button>
+        <button class="btn-secondary" onclick="switchTab('login')">Sudah punya akun? Masuk 👋</button>
+      </div>
+
+      <!-- Badge info -->
+      <div class="course-badge">
+        <div class="cb-emoji">⚙️</div>
+        <div class="cb-text">
+          <strong>Tugas Kecerdasan Buatan</strong>
+          Teknik Informatika · Metode Naive Bayes · 2024
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /page-login -->
+
+
+  <!-- ================================================
+       HALAMAN 2 — DATA DIRI / PROFIL SISWA
+       ================================================
+       Yang baru di halaman ini:
+       - Setelah login, user mengisi data lengkap diri
+       - Data disimpan ke localStorage key 'smr_profile'
+       - Setelah submit → lanjut ke halaman kuesioner (Step 3)
+  -->
+  <div id="page-profile" class="page">
+    <div class="profile-wrapper">
+
+      <!-- Header + step indicator -->
+      <div class="profile-header">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+          <button class="btn-logout-sm" onclick="logout()">← Keluar</button>
+        </div>
+        <div class="step-indicator">
+          <div class="step-dot">
+            <span class="on"></span>
+            <span></span>
+            <span></span>
+          </div>
+          Langkah 1 dari 3 — Data Diri
+        </div>
+        <h2>Kenalan Dulu Yuk! 👋</h2>
+        <p>Isi data dirimu dengan lengkap biar rekomendasinya makin akurat 🎯</p>
+      </div>
+
+      <!-- Pesan error -->
+      <div id="profile-error">❌ Masih ada kolom yang belum diisi!</div>
+
+      <!-- ===== SECTION 1: IDENTITAS PRIBADI ===== -->
+      <div class="form-section">
+        <div class="section-title">
+          <div class="sec-icon">👤</div>
+          Identitas Pribadi
+        </div>
+        <div class="form-grid">
+
+          <div>
+            <label class="pf-label">Nama Lengkap</label>
+            <input id="p-nama" class="pf-input" type="text" placeholder="Nama lengkap kamu"/>
+          </div>
+
+          <div>
+            <label class="pf-label">Nomor HP / WA</label>
+            <input id="p-hp" class="pf-input" type="tel" placeholder="08xxxxxxxxxx"/>
+          </div>
+
+          <div>
+            <label class="pf-label">Tempat Lahir</label>
+            <input id="p-ttl-tempat" class="pf-input" type="text" placeholder="Kota kelahiran"/>
+          </div>
+
+          <div>
+            <label class="pf-label">Tanggal Lahir</label>
+            <input id="p-ttl-tgl" class="pf-input" type="date"/>
+          </div>
+
+          <div class="span2">
+            <label class="pf-label">Jenis Kelamin</label>
+            <div class="radio-group">
+              <label class="radio-pill">
+                <input type="radio" name="gender" value="L"/> 👦 Laki-laki
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="gender" value="P"/> 👧 Perempuan
+              </label>
+            </div>
+          </div>
+
+          <div class="span2">
+            <label class="pf-label">Alamat Lengkap</label>
+            <input id="p-alamat" class="pf-input" type="text" placeholder="Jl. ..., Kelurahan, Kecamatan, Kota"/>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===== SECTION 2: DATA SEKOLAH ===== -->
+      <div class="form-section">
+        <div class="section-title">
+          <div class="sec-icon">🏫</div>
+          Data Sekolah
+        </div>
+        <div class="form-grid">
+
+          <div class="span2">
+            <label class="pf-label">Nama Sekolah</label>
+            <input id="p-sekolah" class="pf-input" type="text" placeholder="Contoh: SMA Negeri 1 Banjarmasin"/>
+          </div>
+
+          <div>
+            <label class="pf-label">Jenis Sekolah</label>
+            <div class="select-wrap">
+              <select id="p-jenis-sekolah" class="pf-select">
+                <option value="">-- Pilih --</option>
+                <option value="SMA">SMA</option>
+                <option value="SMK">SMK</option>
+                <option value="MA">MA (Madrasah Aliyah)</option>
+                <option value="Paket C">Paket C</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="pf-label">Kelas / Tingkat</label>
+            <div class="select-wrap">
+              <select id="p-kelas" class="pf-select">
+                <option value="">-- Pilih --</option>
+                <option value="10">Kelas 10</option>
+                <option value="11">Kelas 11</option>
+                <option value="12">Kelas 12</option>
+                <option value="Lulus">Sudah Lulus</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="pf-label">Jurusan / Program Studi</label>
+            <div class="select-wrap">
+              <select id="p-jurusan-sma" class="pf-select">
+                <option value="">-- Pilih --</option>
+                <!-- SMA/MA -->
+                <optgroup label="SMA / MA">
+                  <option value="IPA">IPA (Ilmu Pengetahuan Alam)</option>
+                  <option value="IPS">IPS (Ilmu Pengetahuan Sosial)</option>
+                  <option value="Bahasa">Bahasa & Sastra</option>
+                  <option value="Agama">Ilmu Agama</option>
+                </optgroup>
+                <!-- SMK -->
+                <optgroup label="SMK">
+                  <option value="TKJ">Teknik Komputer & Jaringan</option>
+                  <option value="RPL">Rekayasa Perangkat Lunak</option>
+                  <option value="Akuntansi">Akuntansi</option>
+                  <option value="Pemasaran">Bisnis & Pemasaran</option>
+                  <option value="Teknik Mesin">Teknik Mesin</option>
+                  <option value="Teknik Listrik">Teknik Listrik</option>
+                  <option value="Farmasi">Farmasi</option>
+                  <option value="Keperawatan">Keperawatan</option>
+                  <option value="Perhotelan">Perhotelan & Pariwisata</option>
+                  <option value="Multimedia">Multimedia</option>
+                  <option value="Lainnya SMK">Lainnya (SMK)</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="pf-label">Nilai Rata-rata Rapor</label>
+            <div class="select-wrap">
+              <select id="p-nilai" class="pf-select">
+                <option value="">-- Pilih rentang --</option>
+                <option value="90-100">90 – 100 (Sangat Baik)</option>
+                <option value="80-89">80 – 89 (Baik)</option>
+                <option value="70-79">70 – 79 (Cukup Baik)</option>
+                <option value="60-69">60 – 69 (Cukup)</option>
+                <option value="<60">Di bawah 60</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="pf-label">Provinsi Sekolah</label>
+            <div class="select-wrap">
+              <select id="p-provinsi-sekolah" class="pf-select">
+                <option value="">-- Pilih Provinsi --</option>
+                <option value="Kalimantan Selatan">Kalimantan Selatan</option>
+                <option value="Kalimantan Tengah">Kalimantan Tengah</option>
+                <option value="Kalimantan Timur">Kalimantan Timur</option>
+                <option value="Kalimantan Barat">Kalimantan Barat</option>
+                <option value="Kalimantan Utara">Kalimantan Utara</option>
+                <option value="Jawa Barat">Jawa Barat</option>
+                <option value="Jawa Tengah">Jawa Tengah</option>
+                <option value="Jawa Timur">Jawa Timur</option>
+                <option value="DKI Jakarta">DKI Jakarta</option>
+                <option value="DI Yogyakarta">DI Yogyakarta</option>
+                <option value="Banten">Banten</option>
+                <option value="Sumatera Utara">Sumatera Utara</option>
+                <option value="Sumatera Selatan">Sumatera Selatan</option>
+                <option value="Sumatera Barat">Sumatera Barat</option>
+                <option value="Riau">Riau</option>
+                <option value="Sulawesi Selatan">Sulawesi Selatan</option>
+                <option value="Sulawesi Utara">Sulawesi Utara</option>
+                <option value="Bali">Bali</option>
+                <option value="NTB">Nusa Tenggara Barat</option>
+                <option value="NTT">Nusa Tenggara Timur</option>
+                <option value="Papua">Papua</option>
+                <option value="Lainnya">Provinsi Lainnya</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="pf-label">Kota / Kabupaten Sekolah</label>
+            <input id="p-kota-sekolah" class="pf-input" type="text" placeholder="Contoh: Banjarmasin"/>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===== SECTION 3: TUJUAN KULIAH ===== -->
+      <div class="form-section">
+        <div class="section-title">
+          <div class="sec-icon">🗺️</div>
+          Tujuan Kuliah
+        </div>
+        <div class="form-grid">
+
+          <div>
+            <label class="pf-label">Provinsi Tujuan Kuliah</label>
+            <div class="select-wrap">
+              <select id="p-provinsi-tujuan" class="pf-select">
+                <option value="">-- Pilih Provinsi --</option>
+                <option value="Kalimantan Selatan">Kalimantan Selatan</option>
+                <option value="Kalimantan Tengah">Kalimantan Tengah</option>
+                <option value="Kalimantan Timur">Kalimantan Timur</option>
+                <option value="Kalimantan Barat">Kalimantan Barat</option>
+                <option value="Kalimantan Utara">Kalimantan Utara</option>
+                <option value="Jawa Barat">Jawa Barat</option>
+                <option value="Jawa Tengah">Jawa Tengah</option>
+                <option value="Jawa Timur">Jawa Timur</option>
+                <option value="DKI Jakarta">DKI Jakarta</option>
+                <option value="DI Yogyakarta">DI Yogyakarta</option>
+                <option value="Banten">Banten</option>
+                <option value="Sumatera Utara">Sumatera Utara</option>
+                <option value="Sumatera Selatan">Sumatera Selatan</option>
+                <option value="Sumatera Barat">Sumatera Barat</option>
+                <option value="Sulawesi Selatan">Sulawesi Selatan</option>
+                <option value="Bali">Bali</option>
+                <option value="NTB">Nusa Tenggara Barat</option>
+                <option value="Lainnya">Provinsi Lainnya</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="pf-label">Kota / Kabupaten Tujuan</label>
+            <input id="p-kota-tujuan" class="pf-input" type="text" placeholder="Contoh: Yogyakarta"/>
+          </div>
+
+          <div>
+            <label class="pf-label">Budget Kuliah per Tahun</label>
+            <div class="select-wrap">
+              <select id="p-budget" class="pf-select">
+                <option value="">-- Pilih rentang --</option>
+                <option value="<5jt">Di bawah Rp 5 juta</option>
+                <option value="5-10jt">Rp 5 – 10 juta</option>
+                <option value="10-20jt">Rp 10 – 20 juta</option>
+                <option value="20-40jt">Rp 20 – 40 juta</option>
+                <option value=">40jt">Di atas Rp 40 juta</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="pf-label">Jalur Masuk yang Diinginkan</label>
+            <div class="select-wrap">
+              <select id="p-jalur" class="pf-select">
+                <option value="">-- Pilih --</option>
+                <option value="SNBP">SNBP (Prestasi)</option>
+                <option value="SNBT">SNBT (Tes Tulis)</option>
+                <option value="Mandiri">Seleksi Mandiri</option>
+                <option value="Beasiswa">Jalur Beasiswa</option>
+                <option value="Belum tau">Belum tahu</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="span2">
+            <label class="pf-label">Minat / Bidang yang Disukai (boleh lebih dari satu)</label>
+            <input id="p-minat" class="pf-input" type="text" placeholder="Contoh: teknologi, desain, kesehatan, bisnis..."/>
+          </div>
+
+          <div class="span2">
+            <label class="pf-label">Cita-cita / Profesi Impian</label>
+            <input id="p-cita" class="pf-input" type="text" placeholder="Contoh: dokter, programmer, arsitek, guru..."/>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Tombol Lanjut -->
+      <button class="btn-lanjut" onclick="submitProfile()">
+        Lanjut ke Kuesioner 🚀
+      </button>
+
+    </div>
+  </div>
+  <!-- /HALAMAN DATA DIRI -->
+
+
+  <!-- ================================================
+       HALAMAN 3 — KUESIONER NAIVE BAYES
+       ================================================
+       Yang baru di step ini:
+       - 12 pertanyaan pilihan ganda (4 opsi tiap soal)
+       - Progress bar animasi di atas
+       - Kartu soal slide in/out saat ganti pertanyaan
+       - Navigasi Sebelumnya / Selanjutnya
+       - Jawaban disimpan di array quizAnswers[]
+       - Setelah soal 12 → hitung Naive Bayes → ke halaman hasil
+  ================================================ -->
+  <div id="page-quiz" class="page">
+
+    <!-- TOP BAR -->
+    <div class="quiz-topbar">
+      <button class="btn-logout-sm" onclick="logout()">← Keluar</button>
+      <div class="quiz-step-info">
+        <div class="step-dot">
+          <span class="on"></span><span class="on"></span><span class="on"></span>
+        </div>
+        Langkah 3 dari 3 — Kuesioner
+      </div>
+      <div id="quiz-counter" class="quiz-counter">1 / 12</div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="quiz-progress-wrap">
+      <div class="quiz-progress-track">
+        <div id="quiz-progress-bar" class="quiz-progress-fill" style="width:8.33%"></div>
+      </div>
+      <div id="quiz-progress-pct" class="quiz-progress-pct">8%</div>
+    </div>
+
+    <!-- AREA SOAL -->
+    <div class="quiz-body">
+
+      <!-- Kartu pertanyaan -->
+      <div id="quiz-card" class="quiz-card">
+        <div class="quiz-category" id="quiz-cat">🧠 Minat & Kemampuan</div>
+        <div class="quiz-qnum" id="quiz-qnum">Pertanyaan 1</div>
+        <div class="quiz-question" id="quiz-question">Memuat soal...</div>
+
+        <!-- Pilihan jawaban -->
+        <div class="quiz-options" id="quiz-options"></div>
+
+        <!-- Navigasi -->
+        <div class="quiz-nav">
+          <button id="btn-prev" class="btn-prev" onclick="quizPrev()">← Sebelumnya</button>
+          <button id="btn-next" class="btn-next" onclick="quizNext()">Selanjutnya →</button>
+        </div>
+
+        <!-- Hint jika belum pilih -->
+        <div id="quiz-hint" class="quiz-hint" style="display:none">
+          👆 Pilih salah satu jawaban dulu ya!
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Placeholder halaman hasil (Step 4) -->
+  <!-- ================================================
+       HALAMAN 4 — HASIL & REKOMENDASI UNIVERSITAS
+       ================================================
+       Yang baru di step ini:
+       - Hero section dengan jurusan #1 rekomendasi
+       - Bar chart horizontal semua jurusan + persentase
+       - Top 3 jurusan terbaik dengan kartu detail
+       - Deskripsi lengkap tiap jurusan
+       - Rekomendasi universitas berdasarkan provinsi tujuan
+       - Latar belakang singkat tiap universitas
+  ================================================ -->
+  <div id="page-result" class="page">
+
+    <!-- TOP BAR -->
+    <div class="quiz-topbar">
+      <button class="btn-logout-sm" onclick="logout()">← Keluar</button>
+      <div class="quiz-step-info">
+        <div class="step-dot">
+          <span class="on"></span><span class="on"></span><span class="on"></span>
+        </div>
+        Hasil Analisis Naive Bayes
+      </div>
+      <button class="btn-logout-sm" onclick="showPage('quiz');initQuiz()" style="border-color:var(--ocean);color:var(--ocean);">🔄 Ulangi</button>
+    </div>
+
+    <!-- KONTEN HASIL -->
+    <div class="result-body">
+
+      <!-- HERO: Jurusan Teratas -->
+      <div class="result-hero" id="result-hero">
+        <div class="hero-confetti" id="confetti-wrap"></div>
+        <div class="hero-badge">🤖 Analisis Naive Bayes Selesai</div>
+        <div class="hero-emoji" id="hero-emoji">🎓</div>
+        <h2 class="hero-judul">Rekomendasi Utamamu</h2>
+        <div class="hero-jurusan" id="hero-jurusan">—</div>
+        <div class="hero-pct" id="hero-pct">0%</div>
+        <p class="hero-desc" id="hero-desc">Memuat hasil...</p>
+      </div>
+
+      <!-- TOP 3 KARTU -->
+      <div class="section-label">🏅 Top 3 Jurusan Untukmu</div>
+      <div class="top3-grid" id="top3-grid"></div>
+
+      <!-- BAR CHART SEMUA JURUSAN -->
+      <div class="result-card">
+        <div class="section-label" style="margin-bottom:18px;">📊 Skor Semua Jurusan</div>
+        <div id="chart-wrap"></div>
+      </div>
+
+      <!-- DETAIL JURUSAN #1 -->
+      <div class="result-card" id="detail-card">
+        <div class="section-label" style="margin-bottom:18px;">📖 Tentang Jurusan Ini</div>
+        <div id="detail-content"></div>
+      </div>
+
+      <!-- REKOMENDASI UNIVERSITAS -->
+      <div class="result-card">
+        <div class="section-label" style="margin-bottom:6px;">🏫 Rekomendasi Universitas</div>
+        <p id="univ-daerah-label" style="font-size:13px;color:#64748b;margin-bottom:18px;"></p>
+        <div id="univ-grid"></div>
+      </div>
+
+      <!-- TOMBOL AKSI -->
+      <div class="result-actions">
+        <button class="btn-action-outline" onclick="showPage('quiz');initQuiz()">🔄 Ulangi Tes</button>
+        <button class="btn-action-outline" onclick="showPage('profile')">✏️ Edit Data Diri</button>
+        <button class="btn-action-primary" onclick="cetakHasil()">🖨️ Cetak / Simpan PDF</button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <script>
+    /*
+      ================================================
+      JAVASCRIPT — LOGIKA LOGIN (sama seperti Step 1)
+      Yang berubah: hanya tampilan, logika tetap sama
+      ================================================
+    */
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + id).classList.add('active');
+      if (id === 'result') setTimeout(tampilHasil, 100);
+    }
+
+    // Wrapper khusus pindah ke quiz agar selalu init soal
+    function keHalamanQuiz() {
+      showPage('quiz');
+      setTimeout(initQuiz, 80);
+    }
+
+    function switchTab(tab) {
+      const t = document.querySelectorAll('.auth-tab');
+      ['login-error','login-success','reg-error','reg-success'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('show');
+      });
+      if (tab === 'login') {
+        t[0].classList.add('active'); t[1].classList.remove('active');
+        document.getElementById('form-login').style.display    = 'block';
+        document.getElementById('form-register').style.display = 'none';
+      } else {
+        t[0].classList.remove('active'); t[1].classList.add('active');
+        document.getElementById('form-login').style.display    = 'none';
+        document.getElementById('form-register').style.display = 'block';
+      }
+    }
+
+    function doRegister() {
+      const name  = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const pass  = document.getElementById('reg-pass').value;
+      const errEl = document.getElementById('reg-error');
+      const sucEl = document.getElementById('reg-success');
+      errEl.classList.remove('show'); sucEl.classList.remove('show');
+
+      if (!name || !email || !pass) { errEl.textContent='❌ Semua kolom wajib diisi!'; errEl.classList.add('show'); return; }
+      if (pass.length < 6)           { errEl.textContent='❌ Kata sandi minimal 6 karakter!'; errEl.classList.add('show'); return; }
+
+      const users = JSON.parse(localStorage.getItem('smr_users') || '[]');
+      if (users.find(u => u.email === email)) { errEl.textContent='❌ Email sudah terdaftar!'; errEl.classList.add('show'); return; }
+
+      users.push({ name, email, pass });
+      localStorage.setItem('smr_users', JSON.stringify(users));
+      sucEl.classList.add('show');
+      setTimeout(() => switchTab('login'), 1500);
+    }
+
+    function doLogin() {
+      const email = document.getElementById('login-email').value.trim();
+      const pass  = document.getElementById('login-pass').value;
+      const errEl = document.getElementById('login-error');
+      const sucEl = document.getElementById('login-success');
+      errEl.classList.remove('show'); sucEl.classList.remove('show');
+
+      if (!email || !pass) { errEl.classList.add('show'); return; }
+
+      const users = JSON.parse(localStorage.getItem('smr_users') || '[]');
+      const user  = users.find(u => u.email === email && u.pass === pass);
+      if (!user) { errEl.classList.add('show'); return; }
+
+      localStorage.setItem('smr_session', JSON.stringify({ name: user.name, email: user.email }));
+      sucEl.textContent = `🎉 Halo ${user.name}! Isi data diri dulu ya...`;
+      sucEl.classList.add('show');
+      setTimeout(() => { const p = localStorage.getItem('smr_profile_' + user.email); if(p){ showPage('quiz'); initQuiz(); } else { showPage('profile'); } }, 1200);
+    }
+
+    /*
+      ================================================
+      FUNGSI BARU: submitProfile()
+      ================================================
+      Mengambil semua nilai input dari halaman Data Diri,
+      memvalidasi apakah sudah terisi semua,
+      lalu menyimpannya ke localStorage dengan key
+      'smr_profile_<email>' agar unik per user.
+      Setelah disimpan → lanjut ke halaman kuesioner.
+    */
+    function submitProfile() {
+      const errEl = document.getElementById('profile-error');
+      errEl.classList.remove('show');
+
+      // Ambil semua nilai field
+      const data = {
+        nama          : document.getElementById('p-nama').value.trim(),
+        hp            : document.getElementById('p-hp').value.trim(),
+        ttlTempat     : document.getElementById('p-ttl-tempat').value.trim(),
+        ttlTgl        : document.getElementById('p-ttl-tgl').value,
+        gender        : document.querySelector('input[name="gender"]:checked')?.value || '',
+        alamat        : document.getElementById('p-alamat').value.trim(),
+        sekolah       : document.getElementById('p-sekolah').value.trim(),
+        jenisSekolah  : document.getElementById('p-jenis-sekolah').value,
+        kelas         : document.getElementById('p-kelas').value,
+        jurusanSMA    : document.getElementById('p-jurusan-sma').value,
+        nilai         : document.getElementById('p-nilai').value,
+        provSekolah   : document.getElementById('p-provinsi-sekolah').value,
+        kotaSekolah   : document.getElementById('p-kota-sekolah').value.trim(),
+        provTujuan    : document.getElementById('p-provinsi-tujuan').value,
+        kotaTujuan    : document.getElementById('p-kota-tujuan').value.trim(),
+        budget        : document.getElementById('p-budget').value,
+        jalur         : document.getElementById('p-jalur').value,
+        minat         : document.getElementById('p-minat').value.trim(),
+        cita          : document.getElementById('p-cita').value.trim(),
+      };
+
+      // Validasi: cek kolom wajib
+      const wajib = ['nama','hp','ttlTempat','ttlTgl','gender','alamat',
+                     'sekolah','jenisSekolah','kelas','jurusanSMA','nilai',
+                     'provSekolah','kotaSekolah','provTujuan','kotaTujuan',
+                     'budget','jalur','minat','cita'];
+      const kosong = wajib.find(k => !data[k]);
+      if (kosong) {
+        errEl.classList.add('show');
+        // Scroll ke atas supaya error terlihat
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Simpan ke localStorage dengan key unik per user
+      const sess  = JSON.parse(localStorage.getItem('smr_session'));
+      localStorage.setItem('smr_profile_' + sess.email, JSON.stringify(data));
+
+      // Lanjut ke halaman kuesioner
+      showPage('quiz');
+      initQuiz();
+    }
+
+    function logout() {
+      localStorage.removeItem('smr_session');
+      showPage('login');
+    }
+
+    /* ====================================================
+       STEP 3 — KUESIONER & ALGORITMA NAIVE BAYES
+       ====================================================
+       Struktur data:
+       - QUESTIONS[]   : 12 pertanyaan, tiap opsi punya skor
+                         untuk masing-masing jurusan
+       - quizAnswers[] : menyimpan indeks jawaban user
+       - currentQ      : nomor soal yang sedang ditampilkan
+       - JURUSAN[]     : daftar 8 jurusan yang bisa direkomendasikan
+
+       Cara Naive Bayes di sini (disederhanakan):
+       Setiap pilihan jawaban memberi skor ke beberapa jurusan.
+       Di akhir, jurusan dengan total skor tertinggi = rekomendasi.
+       Persentase = skor_jurusan / total_semua_skor * 100
+       ==================================================== */
+
+    // -------- DATA BANK SOAL (12 pertanyaan) --------
+    const QUESTIONS = [
+      {
+        cat : "🎨 Minat & Hobi",
+        q   : "Kegiatan apa yang paling sering kamu lakukan di waktu luang?",
+        opts: [
+          { text: "Menggambar, desain grafis, atau berkarya seni",
+            skor: { DKV:3, Arsitektur:2, Psikologi:1 } },
+          { text: "Membaca berita, berdebat, atau diskusi sosial-politik",
+            skor: { HI:3, Hukum:2, Ilkom:2 } },
+          { text: "Coding, eksplorasi aplikasi, atau oprek gadget",
+            skor: { TI:3, TekElektro:2, TekMesin:1 } },
+          { text: "Olahraga, eksplorasi alam, atau aktivitas fisik",
+            skor: { Kedokteran:1, Psikologi:2, Pertanian:2 } },
+        ]
+      },
+      {
+        cat : "📚 Mata Pelajaran Favorit",
+        q   : "Mata pelajaran apa yang paling kamu sukai & mudah kamu pahami?",
+        opts: [
+          { text: "Matematika & Fisika — logika dan angka adalah duniaku",
+            skor: { TI:2, TekMesin:3, TekElektro:3, Arsitektur:2 } },
+          { text: "Biologi & Kimia — alam dan makhluk hidup sangat menarik",
+            skor: { Kedokteran:3, Pertanian:2, Psikologi:1 } },
+          { text: "Bahasa Indonesia, Bahasa Inggris, atau Sastra",
+            skor: { Ilkom:3, HI:3, Hukum:2 } },
+          { text: "Ekonomi & Sosiologi — masyarakat dan bisnis itu seru",
+            skor: { Manajemen:3, HI:2, Hukum:2 } },
+        ]
+      },
+      {
+        cat : "🧠 Gaya Berpikir",
+        q   : "Bagaimana cara kamu memecahkan masalah?",
+        opts: [
+          { text: "Dengan data dan logika — saya suka berpikir sistematis",
+            skor: { TI:3, TekElektro:3, TekMesin:2 } },
+          { text: "Dengan kreativitas — saya mencari solusi yang unik dan estetis",
+            skor: { DKV:3, Arsitektur:3, Ilkom:1 } },
+          { text: "Dengan empati — saya memahami perasaan orang lain dulu",
+            skor: { Psikologi:3, Kedokteran:2, HI:2 } },
+          { text: "Dengan strategi — saya melihat peluang dan risiko bisnis",
+            skor: { Manajemen:3, HI:2, Hukum:2 } },
+        ]
+      },
+      {
+        cat : "💼 Karier Impian",
+        q   : "Pekerjaan impian kamu di masa depan paling mendekati yang mana?",
+        opts: [
+          { text: "Dokter, apoteker, atau tenaga kesehatan",
+            skor: { Kedokteran:3, Psikologi:2 } },
+          { text: "Programmer, data scientist, atau software engineer",
+            skor: { TI:3, TekElektro:2 } },
+          { text: "Desainer, arsitek, atau kreator konten",
+            skor: { DKV:3, Arsitektur:3, Ilkom:2 } },
+          { text: "Pengusaha, manajer, atau konsultan bisnis",
+            skor: { Manajemen:3, HI:2, Hukum:1 } },
+        ]
+      },
+      {
+        cat : "🏫 Lingkungan Belajar",
+        q   : "Lingkungan belajar seperti apa yang paling cocok untukmu?",
+        opts: [
+          { text: "Lab dan praktikum — belajar sambil eksperimen langsung",
+            skor: { TekMesin:3, TekElektro:3, Kedokteran:2 } },
+          { text: "Studio atau bengkel kreatif — bebas berkarya dan bereksperesi",
+            skor: { DKV:3, Arsitektur:3 } },
+          { text: "Kelas diskusi dan debat — bertukar ide dengan banyak orang",
+            skor: { HI:3, Hukum:3, Ilkom:2 } },
+          { text: "Lapangan dan alam terbuka — belajar dari kondisi nyata",
+            skor: { Pertanian:3, TekMesin:2, Kedokteran:1 } },
+        ]
+      },
+      {
+        cat : "💡 Kemampuan Diri",
+        q   : "Kemampuan mana yang menurutmu paling menonjol pada dirimu?",
+        opts: [
+          { text: "Komunikasi dan public speaking",
+            skor: { Ilkom:3, HI:3, Hukum:3 } },
+          { text: "Analisis data dan pemrograman",
+            skor: { TI:3, TekElektro:2, Manajemen:1 } },
+          { text: "Kepekaan artistik dan visualisasi",
+            skor: { DKV:3, Arsitektur:3 } },
+          { text: "Ketelitian, kesabaran, dan kerja detail",
+            skor: { Kedokteran:3, Pertanian:2, TekMesin:2 } },
+        ]
+      },
+      {
+        cat : "🌍 Dampak Sosial",
+        q   : "Lewat pekerjaanmu nanti, dampak apa yang ingin kamu berikan?",
+        opts: [
+          { text: "Menyehatkan masyarakat — bekerja di bidang kesehatan",
+            skor: { Kedokteran:3, Psikologi:3 } },
+          { text: "Membangun kota dan infrastruktur yang lebih baik",
+            skor: { Arsitektur:3, TekMesin:3, TekElektro:2 } },
+          { text: "Mendorong kemajuan teknologi dan inovasi digital",
+            skor: { TI:3, TekElektro:3 } },
+          { text: "Mempengaruhi kebijakan dan memperjuangkan keadilan",
+            skor: { Hukum:3, HI:3, Ilkom:2 } },
+        ]
+      },
+      {
+        cat : "📊 Nilai Akademik",
+        q   : "Di bidang akademik, kamu lebih unggul di?",
+        opts: [
+          { text: "Eksakta (Matematika, Fisika, Kimia, Biologi)",
+            skor: { TI:2, TekMesin:2, TekElektro:2, Kedokteran:2 } },
+          { text: "Ilmu Sosial (Ekonomi, Sosiologi, Sejarah, PKN)",
+            skor: { Manajemen:2, Hukum:2, HI:2, Psikologi:2 } },
+          { text: "Bahasa dan Sastra (Indonesia, Inggris, Asing lainnya)",
+            skor: { Ilkom:2, HI:2, Hukum:2 } },
+          { text: "Cukup merata di semua bidang",
+            skor: { TI:1, Manajemen:1, Psikologi:1, Ilkom:1 } },
+        ]
+      },
+      {
+        cat : "🤝 Tipe Kerja",
+        q   : "Kamu lebih suka bekerja seperti apa?",
+        opts: [
+          { text: "Sendiri — fokus, konsentrasi tinggi, dan mandiri",
+            skor: { TI:2, DKV:2, Pertanian:2 } },
+          { text: "Tim kecil — kolaborasi intim dan saling melengkapi",
+            skor: { Arsitektur:2, TekMesin:2, Kedokteran:2 } },
+          { text: "Tim besar dan jaringan luas — banyak relasi dan interaksi",
+            skor: { Manajemen:3, HI:3, Ilkom:2 } },
+          { text: "Langsung dengan klien / pasien / masyarakat",
+            skor: { Psikologi:3, Kedokteran:2, Hukum:2 } },
+        ]
+      },
+      {
+        cat : "🎯 Prioritas Hidup",
+        q   : "Apa yang paling kamu prioritaskan dalam memilih karier?",
+        opts: [
+          { text: "Gaji & stabilitas finansial yang tinggi",
+            skor: { Kedokteran:3, TI:3, TekElektro:2 } },
+          { text: "Kebebasan berkreasi dan ekspresi diri",
+            skor: { DKV:3, Arsitektur:3, Ilkom:2 } },
+          { text: "Kontribusi nyata pada masyarakat & negara",
+            skor: { Hukum:3, HI:3, Psikologi:2 } },
+          { text: "Fleksibilitas waktu dan work-life balance",
+            skor: { Manajemen:2, Pertanian:2, TI:1 } },
+        ]
+      },
+      {
+        cat : "🔬 Teknologi & Sains",
+        q   : "Seberapa nyaman kamu dengan teknologi dan ilmu eksak?",
+        opts: [
+          { text: "Sangat nyaman — teknologi adalah passion saya",
+            skor: { TI:3, TekElektro:3, TekMesin:2 } },
+          { text: "Nyaman — saya paham tapi tidak terlalu mendalam",
+            skor: { Arsitektur:2, Manajemen:2, Pertanian:2 } },
+          { text: "Cukup — saya pakai teknologi tapi bukan prioritas",
+            skor: { Ilkom:2, DKV:2, Psikologi:2 } },
+          { text: "Kurang nyaman — saya lebih suka bidang non-teknis",
+            skor: { Hukum:3, HI:3, Psikologi:2 } },
+        ]
+      },
+      {
+        cat : "🌱 Masa Depan",
+        q   : "Dalam 10 tahun ke depan, kamu membayangkan dirimu sebagai?",
+        opts: [
+          { text: "Profesional di perusahaan teknologi atau startup",
+            skor: { TI:3, TekElektro:2, Manajemen:2 } },
+          { text: "Tenaga ahli di bidang kesehatan atau sains",
+            skor: { Kedokteran:3, Pertanian:2, Psikologi:2 } },
+          { text: "Kreator, seniman, atau pelaku industri kreatif",
+            skor: { DKV:3, Arsitektur:2, Ilkom:2 } },
+          { text: "Pejabat publik, diplomat, pengacara, atau aktivis",
+            skor: { Hukum:3, HI:3, Ilkom:2 } },
+        ]
+      },
+    ];
+
+    // -------- STATE KUESIONER --------
+    let currentQ    = 0;
+    let quizAnswers = new Array(QUESTIONS.length).fill(null);
+    // null = belum dijawab, angka 0-3 = indeks pilihan
+
+    // -------- INISIALISASI QUIZ --------
+    /*
+      Fungsi ini dipanggil saat halaman quiz pertama kali tampil.
+      Reset state dan render soal pertama.
+    */
+    function initQuiz() {
+      currentQ    = 0;
+      quizAnswers = new Array(QUESTIONS.length).fill(null);
+      renderQuestion(0, 'in');
+    }
+
+    // -------- RENDER PERTANYAAN --------
+    /*
+      Menampilkan soal ke-index dengan animasi arah tertentu ('in' atau 'rev').
+      Membangun ulang seluruh isi #quiz-card secara dinamis dari data QUESTIONS[].
+    */
+    function renderQuestion(index, dir) {
+      const q      = QUESTIONS[index];
+      const card   = document.getElementById('quiz-card');
+      const labels = ['A','B','C','D'];
+      const total  = QUESTIONS.length;
+
+      // Update info atas
+      document.getElementById('quiz-counter').textContent  = (index+1) + ' / ' + total;
+      document.getElementById('quiz-cat').textContent      = q.cat;
+      document.getElementById('quiz-qnum').textContent     = 'Pertanyaan ' + (index+1);
+      document.getElementById('quiz-question').textContent = q.q;
+
+      // Update progress bar
+      const pct = Math.round(((index+1) / total) * 100);
+      document.getElementById('quiz-progress-bar').style.width = pct + '%';
+      document.getElementById('quiz-progress-pct').textContent = pct + '%';
+
+      // Bangun pilihan jawaban
+      const optWrap = document.getElementById('quiz-options');
+      optWrap.innerHTML = '';
+      q.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option' + (quizAnswers[index] === i ? ' selected' : '');
+        btn.innerHTML = '<span class="opt-label">' + labels[i] + '</span><span>' + opt.text + '</span>';
+        btn.onclick   = () => selectOption(i);
+        optWrap.appendChild(btn);
+      });
+
+      // Tombol prev: disable di soal pertama
+      document.getElementById('btn-prev').disabled = (index === 0);
+      // Tombol next: ganti teks di soal terakhir
+      document.getElementById('btn-next').textContent =
+        (index === total - 1) ? 'Lihat Hasil 🏆' : 'Selanjutnya →';
+
+      // Sembunyikan hint
+      document.getElementById('quiz-hint').style.display = 'none';
+
+      // Animasi kartu masuk
+      card.style.animation = 'none';
+      void card.offsetWidth; // force reflow
+      card.style.animation = dir === 'rev'
+        ? 'cardSlideIn-rev 0.35s cubic-bezier(0.4,0,0.2,1) forwards'
+        : 'cardSlideIn 0.35s cubic-bezier(0.4,0,0.2,1) forwards';
+    }
+
+    // -------- PILIH JAWABAN --------
+    function selectOption(i) {
+      quizAnswers[currentQ] = i;
+      // Update visual semua opsi
+      document.querySelectorAll('.quiz-option').forEach((btn, idx) => {
+        btn.classList.toggle('selected', idx === i);
+      });
+      document.getElementById('quiz-hint').style.display = 'none';
+    }
+
+    // -------- TOMBOL SELANJUTNYA --------
+    function quizNext() {
+      if (quizAnswers[currentQ] === null) {
+        // Belum pilih → tampilkan hint
+        document.getElementById('quiz-hint').style.display = 'block';
+        return;
+      }
+      if (currentQ < QUESTIONS.length - 1) {
+        currentQ++;
+        renderQuestion(currentQ, 'in');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        // Soal terakhir selesai → hitung Naive Bayes
+        hitungNaiveBayes();
+      }
+    }
+
+    // -------- TOMBOL SEBELUMNYA --------
+    function quizPrev() {
+      if (currentQ > 0) {
+        currentQ--;
+        renderQuestion(currentQ, 'rev');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    /* ====================================================
+       ALGORITMA NAIVE BAYES (DISEDERHANAKAN)
+       ====================================================
+       Langkah:
+       1. Inisialisasi skor tiap jurusan = 0
+       2. Loop semua jawaban user
+       3. Tambahkan skor dari opt.skor ke total skor jurusan
+       4. Hitung persentase: skor/total * 100
+       5. Urutkan dari tertinggi
+       6. Simpan hasil ke localStorage → pindah ke halaman hasil
+    ==================================================== */
+    function hitungNaiveBayes() {
+      // Inisialisasi semua jurusan dengan skor 0
+      const skorJurusan = {
+        TI          : 0,
+        Kedokteran  : 0,
+        DKV         : 0,
+        Arsitektur  : 0,
+        Manajemen   : 0,
+        HI          : 0,
+        Hukum       : 0,
+        TekMesin    : 0,
+        TekElektro  : 0,
+        Psikologi   : 0,
+        Ilkom       : 0,
+        Pertanian   : 0,
+      };
+
+      // Akumulasi skor dari setiap jawaban
+      quizAnswers.forEach((ansIdx, qIdx) => {
+        if (ansIdx === null) return;
+        const skorOpsi = QUESTIONS[qIdx].opts[ansIdx].skor;
+        Object.entries(skorOpsi).forEach(([jur, val]) => {
+          if (skorJurusan[jur] !== undefined) skorJurusan[jur] += val;
+        });
+      });
+
+      // Hitung total skor semua jurusan
+      const totalSkor = Object.values(skorJurusan).reduce((a, b) => a + b, 0);
+
+      // Buat array hasil dengan persentase, urutkan descending
+      const hasil = Object.entries(skorJurusan)
+        .map(([jur, skor]) => ({
+          jurusan    : jur,
+          skor       : skor,
+          persentase : totalSkor > 0 ? Math.round((skor / totalSkor) * 100) : 0,
+        }))
+        .sort((a, b) => b.skor - a.skor);
+
+      // Simpan ke localStorage
+      const sess = JSON.parse(localStorage.getItem('smr_session'));
+      localStorage.setItem('smr_result_' + sess.email, JSON.stringify(hasil));
+
+      // Pindah ke halaman hasil
+      showPage('result');
+    }
+
+    /* ====================================================
+       STEP 4 — DATA JURUSAN & UNIVERSITAS + FUNGSI TAMPIL HASIL
+       ====================================================
+       DATA_JURUSAN : deskripsi, prospek kerja, mata kuliah
+       DATA_UNIV    : universitas per provinsi, lengkap dengan
+                      latar belakang singkat tiap kampus
+    ==================================================== */
+
+    // -------- DATA DETAIL SETIAP JURUSAN --------
+    const DATA_JURUSAN = {
+      TI: {
+        nama    : "Teknik Informatika",
+        emoji   : "💻",
+        singkat : "Mempelajari algoritma, pemrograman, kecerdasan buatan, jaringan, dan pengembangan perangkat lunak.",
+        durasi  : "4 Tahun (S1)",
+        akreditasi: "Banyak kampus A/Unggul",
+        prospek : ["Software Engineer","Data Scientist","AI Engineer","DevOps","Game Developer","CTO / Tech Lead"],
+        matkul  : "Algoritma, Struktur Data, Basis Data, AI, Jaringan Komputer, Mobile Dev",
+      },
+      Kedokteran: {
+        nama    : "Kedokteran Umum",
+        emoji   : "🩺",
+        singkat : "Mempelajari ilmu kedokteran untuk mendiagnosis, mengobati, dan mencegah penyakit pada manusia.",
+        durasi  : "5–6 Tahun + Koas",
+        akreditasi: "Harus terakreditasi LAM-PTKes",
+        prospek : ["Dokter Umum","Dokter Spesialis","Peneliti Medis","Dosen Kedokteran","Health Consultant"],
+        matkul  : "Anatomi, Fisiologi, Patologi, Farmakologi, Ilmu Penyakit Dalam",
+      },
+      DKV: {
+        nama    : "Desain Komunikasi Visual",
+        emoji   : "🎨",
+        singkat : "Mempelajari desain grafis, tipografi, ilustrasi, branding, dan komunikasi visual digital maupun cetak.",
+        durasi  : "4 Tahun (S1)",
+        akreditasi: "Banyak kampus A/B",
+        prospek : ["Graphic Designer","UI/UX Designer","Creative Director","Illustrator","Brand Strategist"],
+        matkul  : "Tipografi, Ilustrasi, Branding, Fotografi, Motion Graphic, UI/UX",
+      },
+      Arsitektur: {
+        nama    : "Arsitektur",
+        emoji   : "🏛️",
+        singkat : "Mempelajari perancangan bangunan, tata ruang, estetika, struktur, dan lingkungan binaan.",
+        durasi  : "5 Tahun (S1+Profesi)",
+        akreditasi: "Harus terakreditasi IAI",
+        prospek : ["Arsitek","Urban Planner","Interior Designer","Konsultan Bangunan","Dosen Arsitektur"],
+        matkul  : "Desain Arsitektur, Struktur Bangunan, Utilitas, Sejarah Arsitektur, BIM",
+      },
+      Manajemen: {
+        nama    : "Manajemen Bisnis",
+        emoji   : "📈",
+        singkat : "Mempelajari strategi bisnis, pemasaran, keuangan, sumber daya manusia, dan operasional perusahaan.",
+        durasi  : "4 Tahun (S1)",
+        akreditasi: "Banyak kampus A/Unggul",
+        prospek : ["Manajer","Business Analyst","Marketing Manager","Entrepreneur","Konsultan Bisnis"],
+        matkul  : "Manajemen Strategis, Akuntansi, Pemasaran, Keuangan, SDM, Riset Bisnis",
+      },
+      HI: {
+        nama    : "Hubungan Internasional",
+        emoji   : "🌏",
+        singkat : "Mempelajari politik global, diplomasi, organisasi internasional, dan hubungan antar negara.",
+        durasi  : "4 Tahun (S1)",
+        akreditasi: "Banyak kampus A/B",
+        prospek : ["Diplomat","Analis Politik","Jurnalis Internasional","NGO Officer","Konsultan Kebijakan"],
+        matkul  : "Teori HI, Politik Global, Hukum Internasional, Diplomasi, Bahasa Asing",
+      },
+      Hukum: {
+        nama    : "Ilmu Hukum",
+        emoji   : "⚖️",
+        singkat : "Mempelajari sistem hukum, perundang-undangan, peradilan, dan penegakan keadilan di masyarakat.",
+        durasi  : "4 Tahun (S1) + Profesi",
+        akreditasi: "Harus terakreditasi",
+        prospek : ["Pengacara","Hakim","Jaksa","Notaris","Legal Consultant","HRD Legal"],
+        matkul  : "Hukum Perdata, Pidana, Tata Negara, Bisnis, Acara Perdata & Pidana",
+      },
+      TekMesin: {
+        nama    : "Teknik Mesin",
+        emoji   : "⚙️",
+        singkat : "Mempelajari perancangan, manufaktur, dan pemeliharaan mesin serta sistem mekanikal.",
+        durasi  : "4 Tahun (S1)",
+        akreditasi: "Banyak kampus A/B",
+        prospek : ["Mechanical Engineer","Maintenance Engineer","Production Manager","R&D Engineer"],
+        matkul  : "Mekanika Teknik, Termodinamika, Material Teknik, Manufaktur, CAD/CAM",
+      },
+      TekElektro: {
+        nama    : "Teknik Elektro",
+        emoji   : "⚡",
+        singkat : "Mempelajari sistem kelistrikan, elektronika, kendali otomatis, dan telekomunikasi.",
+        durasi  : "4 Tahun (S1)",
+        akreditasi: "Banyak kampus A/B",
+        prospek : ["Electrical Engineer","Automation Engineer","Telco Engineer","Embedded Systems Dev"],
+        matkul  : "Rangkaian Listrik, Elektronika, Sistem Kendali, Telekomunikasi, Mikrokontroler",
+      },
+      Psikologi: {
+        nama    : "Psikologi",
+        emoji   : "🧠",
+        singkat : "Mempelajari perilaku manusia, kesehatan mental, perkembangan, dan proses kognitif.",
+        durasi  : "4 Tahun (S1)",
+        akreditasi: "Banyak kampus A/B",
+        prospek : ["Psikolog Klinis","HRD","Konselor","Peneliti","Psikolog Pendidikan","Coach"],
+        matkul  : "Psikologi Klinis, Sosial, Perkembangan, Kepribadian, Psikoterapi",
+      },
+      Ilkom: {
+        nama    : "Ilmu Komunikasi",
+        emoji   : "📡",
+        singkat : "Mempelajari teori komunikasi, jurnalistik, public relations, periklanan, dan media massa.",
+        durasi  : "4 Tahun (S1)",
+        akreditasi: "Banyak kampus A/B",
+        prospek : ["Jurnalis","PR Specialist","Content Creator","Broadcaster","Social Media Manager"],
+        matkul  : "Jurnalistik, PR, Periklanan, Riset Komunikasi, Produksi Media",
+      },
+      Pertanian: {
+        nama    : "Agroteknologi / Pertanian",
+        emoji   : "🌾",
+        singkat : "Mempelajari budidaya tanaman, pengelolaan lahan, teknologi pangan, dan ketahanan pangan.",
+        durasi  : "4 Tahun (S1)",
+        akreditasi: "Banyak kampus A/B",
+        prospek : ["Agronomis","Peneliti Pertanian","Konsultan Agribisnis","Food Technologist"],
+        matkul  : "Agronomi, Ilmu Tanah, Proteksi Tanaman, Bioteknologi, Agribisnis",
+      },
+    };
+
+    // -------- DATA UNIVERSITAS PER PROVINSI --------
+    /*
+      Format: { [provinsi]: [ { nama, kota, emoji, tipe, desc } ] }
+      Setiap provinsi punya 4-5 universitas terbaik
+    */
+    const DATA_UNIV = {
+      "Kalimantan Selatan": [
+        { nama:"Universitas Lambung Mangkurat", kota:"Banjarmasin", emoji:"🏛️", tipe:"PTN",
+          desc:"Universitas negeri tertua dan terbesar di Kalimantan Selatan, berdiri sejak 1958. Memiliki 11 fakultas unggulan dan menjadi rujukan utama pendidikan tinggi di Kalimantan." },
+        { nama:"Universitas Islam Negeri Antasari", kota:"Banjarmasin", emoji:"🕌", tipe:"PTN",
+          desc:"Kampus Islam negeri bergengsi di Kalimantan Selatan yang menggabungkan ilmu agama dengan sains modern. Terkenal dengan program studi keislaman dan hukum Islam." },
+        { nama:"Politeknik Negeri Banjarmasin", kota:"Banjarmasin", emoji:"🔧", tipe:"Politeknik",
+          desc:"Politeknik vokasi terkemuka yang berfokus pada teknik, bisnis, dan teknologi terapan. Lulusannya dikenal siap kerja dan banyak diserap industri lokal Kalimantan." },
+        { nama:"STIE Indonesia Banjarmasin", kota:"Banjarmasin", emoji:"📊", tipe:"PTS",
+          desc:"Sekolah tinggi ekonomi swasta terkemuka di Banjarmasin dengan program Manajemen dan Akuntansi yang sudah terakreditasi baik." },
+      ],
+      "Kalimantan Timur": [
+        { nama:"Universitas Mulawarman", kota:"Samarinda", emoji:"🏛️", tipe:"PTN",
+          desc:"Universitas negeri terbesar di Kalimantan Timur, berdiri 1962. Dikenal kuat di bidang kehutanan, pertanian, dan teknik. Menjadi pusat riset sumber daya alam Kalimantan." },
+        { nama:"Universitas Balikpapan", kota:"Balikpapan", emoji:"⚙️", tipe:"PTS",
+          desc:"Universitas swasta unggulan di Balikpapan yang fokus pada teknik dan bisnis, sangat relevan dengan industri minyak dan gas yang dominan di Kalimantan Timur." },
+        { nama:"Institut Teknologi Kalimantan", kota:"Balikpapan", emoji:"💡", tipe:"PTN",
+          desc:"PTN baru yang didirikan 2012 sebagai kampus teknologi untuk mendukung pembangunan IKN. Fokus pada rekayasa dan teknologi dengan pendekatan riset modern." },
+        { nama:"Universitas Widya Gama Mahakam", kota:"Samarinda", emoji:"🎓", tipe:"PTS",
+          desc:"Universitas swasta berpengalaman di Samarinda dengan berbagai program studi sosial, hukum, dan ekonomi yang diminati masyarakat Kalimantan Timur." },
+      ],
+      "DI Yogyakarta": [
+        { nama:"Universitas Gadjah Mada", kota:"Yogyakarta", emoji:"🏛️", tipe:"PTN",
+          desc:"Universitas negeri terbaik Indonesia versi berbagai ranking internasional. Berdiri 1949, memiliki hampir semua bidang ilmu dengan kualitas riset dan pengajaran kelas dunia." },
+        { nama:"Universitas Negeri Yogyakarta", kota:"Yogyakarta", emoji:"📚", tipe:"PTN",
+          desc:"Kampus pendidikan terkemuka yang juga membuka jurusan non-keguruan. Terkenal dengan atmosfer akademis yang kuat dan biaya hidup yang terjangkau." },
+        { nama:"Universitas Islam Indonesia", kota:"Yogyakarta", emoji:"🕌", tipe:"PTS",
+          desc:"Universitas Islam swasta tertua di Indonesia (1945). Memiliki Fakultas Hukum, Ekonomi, Teknik, dan Psikologi yang sangat dikenal, dengan akreditasi Unggul." },
+        { nama:"Universitas Atma Jaya Yogyakarta", kota:"Yogyakarta", emoji:"✝️", tipe:"PTS",
+          desc:"Universitas swasta Katolik bergengsi dengan program Teknik Sipil, Hukum, Ekonomi, dan Teknobiologi yang sudah terakreditasi A dari BAN-PT." },
+        { nama:"Institut Seni Indonesia Yogyakarta", kota:"Yogyakarta", emoji:"🎨", tipe:"PTN",
+          desc:"Kampus seni tertinggi di Indonesia khusus bidang seni murni, kriya, desain, dan pertunjukan. Pilihan terbaik untuk calon seniman dan desainer kreatif." },
+      ],
+      "DKI Jakarta": [
+        { nama:"Universitas Indonesia", kota:"Depok / Jakarta", emoji:"🏛️", tipe:"PTN",
+          desc:"Universitas paling prestisius di Indonesia, masuk 300 besar dunia versi QS World. Hampir semua jurusan tersedia dengan standar riset dan pengajaran internasional." },
+        { nama:"Universitas Trisakti", kota:"Jakarta Barat", emoji:"🎓", tipe:"PTS",
+          desc:"Universitas swasta ternama dengan kampus di jantung Jakarta. Kuat di bidang Arsitektur, Kedokteran, Hukum, dan Ekonomi. Alumni tersebar di seluruh industri nasional." },
+        { nama:"Bina Nusantara University", kota:"Jakarta", emoji:"💻", tipe:"PTS",
+          desc:"Kampus swasta berbasis teknologi dan bisnis dengan reputasi internasional. Dikenal sebagai kampus terbaik untuk Teknik Informatika, DKV, dan Manajemen di Indonesia." },
+        { nama:"Universitas Tarumanagara", kota:"Jakarta", emoji:"⚙️", tipe:"PTS",
+          desc:"Salah satu universitas swasta tertua Jakarta (1959). Unggul di Arsitektur, Teknik Sipil, Kedokteran, dan Psikologi dengan akreditasi Unggul dari BAN-PT." },
+        { nama:"Universitas Negeri Jakarta", kota:"Jakarta Timur", emoji:"🏫", tipe:"PTN",
+          desc:"PTN dengan program non-keguruan yang kuat. Dikenal di bidang Ilmu Keolahragaan, Seni, Ekonomi, dan Teknik. Biaya kuliah sangat terjangkau sebagai PTN." },
+      ],
+      "Jawa Barat": [
+        { nama:"Institut Teknologi Bandung", kota:"Bandung", emoji:"🔬", tipe:"PTN",
+          desc:"Kampus teknik terbaik di Indonesia dan Asia Tenggara. Surganya para insinyur dan ilmuwan, dengan laboratorium riset kelas dunia dan alumni di pucuk industri global." },
+        { nama:"Universitas Padjadjaran", kota:"Bandung / Sumedang", emoji:"🏛️", tipe:"PTN",
+          desc:"Universitas komprehensif bergengsi di Jawa Barat dengan program Kedokteran, Hukum, Komunikasi, dan Pertanian yang sudah sangat mapan sejak 1957." },
+        { nama:"Universitas Telkom", kota:"Bandung", emoji:"📡", tipe:"PTS",
+          desc:"Kampus swasta berbasis teknologi telekomunikasi dan informatika. Salah satu yang terbaik untuk Teknik Informatika dan Elektro di Indonesia, dengan industri mitra yang luas." },
+        { nama:"Universitas Komputer Indonesia", kota:"Bandung", emoji:"💻", tipe:"PTS",
+          desc:"Kampus swasta khusus informatika dan komputer. Pilihan populer untuk kuliah Teknik Informatika, Sistem Informasi, dan DKV di wilayah Bandung." },
+      ],
+      "Jawa Tengah": [
+        { nama:"Universitas Diponegoro", kota:"Semarang", emoji:"🏛️", tipe:"PTN",
+          desc:"PTN terkemuka di Jawa Tengah dengan Fakultas Kedokteran, Hukum, Teknik, dan Ekonomi yang sangat dikenal. Berdiri 1957 dan masuk klaster 1 perguruan tinggi terbaik." },
+        { nama:"Universitas Negeri Semarang", kota:"Semarang", emoji:"📚", tipe:"PTN",
+          desc:"Universitas negeri dengan fokus kependidikan namun juga membuka prodi umum. Dikenal efisien dan terjangkau, dengan akreditasi Unggul dari BAN-PT." },
+        { nama:"Universitas Dian Nuswantoro", kota:"Semarang", emoji:"💡", tipe:"PTS",
+          desc:"Kampus swasta teknologi terbaik di Semarang. Sangat diminati untuk Teknik Informatika, Desain, dan Komunikasi dengan link industri yang kuat di Jawa Tengah." },
+        { nama:"Universitas Muhammadiyah Surakarta", kota:"Solo", emoji:"🕌", tipe:"PTS",
+          desc:"Kampus Muhammadiyah terbesar di Jawa Tengah. Punya program Teknik, Kedokteran, Hukum, dan Psikologi yang sudah terakreditasi A." },
+      ],
+      "Jawa Timur": [
+        { nama:"Institut Teknologi Sepuluh Nopember", kota:"Surabaya", emoji:"🚀", tipe:"PTN",
+          desc:"Kampus teknik bergengsi nomor dua di Indonesia setelah ITB. Terkenal dengan inovasi robotika, kemaritiman, dan riset teknologi tinggi. Alumni banyak di industri strategis." },
+        { nama:"Universitas Airlangga", kota:"Surabaya", emoji:"🏛️", tipe:"PTN",
+          desc:"PTN terkemuka di Jawa Timur dengan Fakultas Kedokteran terbaik di luar Jawa. Kuat di bidang kesehatan, hukum, dan ekonomi. Masuk 500 besar universitas dunia." },
+        { nama:"Universitas Brawijaya", kota:"Malang", emoji:"🌿", tipe:"PTN",
+          desc:"Universitas negeri terbesar di Indonesia berdasarkan jumlah mahasiswa. Sangat unggul di bidang Pertanian, Peternakan, Teknologi Pangan, dan Kedokteran." },
+        { nama:"Universitas Negeri Surabaya", kota:"Surabaya", emoji:"🎓", tipe:"PTN",
+          desc:"PTN dengan atmosfer akademis yang dinamis. Membuka prodi teknik, seni, olahraga, dan kependidikan dengan biaya terjangkau dan fasilitas modern." },
+      ],
+      "Sulawesi Selatan": [
+        { nama:"Universitas Hasanuddin", kota:"Makassar", emoji:"🏛️", tipe:"PTN",
+          desc:"PTN terbesar dan terbaik di Kawasan Timur Indonesia. Sangat kuat di bidang Kedokteran, Hukum, Teknik, dan Pertanian. Berdiri 1956 dan menjadi pusat riset KTI." },
+        { nama:"Universitas Negeri Makassar", kota:"Makassar", emoji:"📚", tipe:"PTN",
+          desc:"Kampus pendidikan dengan program non-keguruan yang berkembang pesat. Pilihan populer di Makassar untuk ilmu sosial, olahraga, dan teknik." },
+        { nama:"Universitas Muslim Indonesia", kota:"Makassar", emoji:"🕌", tipe:"PTS",
+          desc:"Universitas swasta Islam terbesar di KTI dengan program Kedokteran, Hukum, Teknik, dan Ekonomi. Salah satu PTS terkemuka di Indonesia Timur." },
+        { nama:"Universitas Bosowa", kota:"Makassar", emoji:"🏢", tipe:"PTS",
+          desc:"Kampus swasta modern berbasis industri dan bisnis di Makassar. Terkenal dengan program Teknik, Manajemen, dan Hukum dengan link korporasi yang luas." },
+      ],
+      "Bali": [
+        { nama:"Universitas Udayana", kota:"Denpasar", emoji:"🏛️", tipe:"PTN",
+          desc:"PTN terbesar di Bali dengan program Kedokteran, Pariwisata, Hukum, dan Teknik. Sangat strategis untuk karier di industri pariwisata dan hospitality internasional." },
+        { nama:"Universitas Pendidikan Ganesha", kota:"Singaraja", emoji:"📚", tipe:"PTN",
+          desc:"Kampus PTN di Singaraja yang membuka banyak prodi non-keguruan. Dikenal tenang dan akademis, cocok untuk yang ingin belajar di lingkungan konduktif." },
+        { nama:"Institut Seni Indonesia Denpasar", kota:"Denpasar", emoji:"🎭", tipe:"PTN",
+          desc:"Kampus seni PTN di Bali yang berfokus pada seni pertunjukan, kriya, dan desain berbasis budaya lokal. Pilihan terbaik untuk seniman dan desainer kreatif." },
+      ],
+      "Sumatera Utara": [
+        { nama:"Universitas Sumatera Utara", kota:"Medan", emoji:"🏛️", tipe:"PTN",
+          desc:"PTN terbesar di Sumatera dengan hampir semua bidang ilmu. Dikenal kuat di Kedokteran, Teknik, Hukum, dan Pertanian. Berdiri 1952 dan menjadi ikon pendidikan Medan." },
+        { nama:"Universitas Negeri Medan", kota:"Medan", emoji:"📚", tipe:"PTN",
+          desc:"PTN dengan fokus kependidikan dan sains. Pilihan terjangkau namun berkualitas untuk kuliah di Medan dengan berbagai prodi sains dan sosial." },
+        { nama:"Universitas HKBP Nommensen", kota:"Medan", emoji:"✝️", tipe:"PTS",
+          desc:"Universitas swasta Kristen tertua di Sumatera (1954). Punya program Hukum, Ekonomi, Teknik, dan Pertanian yang sudah lama dikenal di Sumatera Utara." },
+      ],
+      "default": [
+        { nama:"Universitas Terbuka", kota:"Tangerang Selatan (Online)", emoji:"🌐", tipe:"PTN",
+          desc:"PTN dengan sistem pembelajaran jarak jauh yang bisa diakses dari seluruh Indonesia. Sangat fleksibel dan terjangkau untuk semua jurusan." },
+        { nama:"Universitas Indonesia", kota:"Depok", emoji:"🏛️", tipe:"PTN",
+          desc:"Universitas paling prestisius di Indonesia, masuk 300 besar dunia. Hampir semua jurusan tersedia dengan standar riset dan pengajaran internasional." },
+        { nama:"Universitas Gadjah Mada", kota:"Yogyakarta", emoji:"🏛️", tipe:"PTN",
+          desc:"Universitas negeri terbaik Indonesia versi berbagai ranking. Berdiri 1949, memiliki hampir semua bidang ilmu dengan kualitas riset kelas dunia." },
+        { nama:"Institut Teknologi Bandung", kota:"Bandung", emoji:"🔬", tipe:"PTN",
+          desc:"Kampus teknik terbaik di Indonesia. Surganya para insinyur dan ilmuwan dengan laboratorium riset kelas dunia." },
+      ],
+    };
+
+    // -------- FUNGSI TAMPILKAN HASIL (dipanggil saat showPage('result')) --------
+    function tampilHasil() {
+      const sess = JSON.parse(localStorage.getItem('smr_session'));
+      if (!sess) return;
+
+      const hasil   = JSON.parse(localStorage.getItem('smr_result_'  + sess.email) || '[]');
+      const profile = JSON.parse(localStorage.getItem('smr_profile_' + sess.email) || '{}');
+      if (!hasil.length) return;
+
+      const top     = hasil[0];   // jurusan #1
+      const dataJur = DATA_JURUSAN[top.jurusan] || {};
+
+      // --- HERO ---
+      document.getElementById('hero-emoji').textContent    = dataJur.emoji || '🎓';
+      document.getElementById('hero-jurusan').textContent  = dataJur.nama  || top.jurusan;
+      document.getElementById('hero-pct').textContent      = top.persentase + '%';
+      document.getElementById('hero-desc').textContent     = dataJur.singkat || '';
+
+      // Confetti animasi
+      buatConfetti();
+
+      // --- TOP 3 ---
+      const rankEmoji = ['🥇','🥈','🥉'];
+      const top3El    = document.getElementById('top3-grid');
+      top3El.innerHTML = '';
+      hasil.slice(0,3).forEach((h,i) => {
+        const jd = DATA_JURUSAN[h.jurusan] || {};
+        top3El.innerHTML += `
+          <div class="top3-card">
+            <div class="top3-rank">${rankEmoji[i]}</div>
+            <div class="top3-name" style="font-size:1.4rem;margin-bottom:4px">${jd.emoji||'🎓'}</div>
+            <div class="top3-name">${jd.nama||h.jurusan}</div>
+            <div class="top3-pct">${h.persentase}%</div>
+          </div>`;
+      });
+
+      // --- BAR CHART ---
+      const chartEl = document.getElementById('chart-wrap');
+      chartEl.innerHTML = '';
+      const maxSkor = hasil[0].skor || 1;
+      hasil.forEach((h,i) => {
+        const jd  = DATA_JURUSAN[h.jurusan] || {};
+        const pct = Math.round((h.skor / maxSkor) * 100);
+        chartEl.innerHTML += `
+          <div class="bar-row">
+            <div class="bar-label">${jd.nama||h.jurusan}</div>
+            <div class="bar-track">
+              <div class="bar-fill ${i===0?'top1':''}" id="bar-${i}" style="width:0%"></div>
+            </div>
+            <div class="bar-pct">${h.persentase}%</div>
+          </div>`;
+        // Animasikan bar setelah render
+        setTimeout(() => {
+          const el = document.getElementById('bar-'+i);
+          if (el) el.style.width = pct + '%';
+        }, 200 + i * 80);
+      });
+
+      // --- DETAIL JURUSAN #1 ---
+      if (dataJur.nama) {
+        document.getElementById('detail-content').innerHTML = `
+          <div class="detail-info">
+            <div class="detail-chip">
+              <div class="dc-label">⏱ Durasi Studi</div>
+              <div class="dc-val">${dataJur.durasi}</div>
+            </div>
+            <div class="detail-chip">
+              <div class="dc-label">✅ Akreditasi</div>
+              <div class="dc-val">${dataJur.akreditasi}</div>
+            </div>
+            <div class="detail-chip" style="grid-column:span 2">
+              <div class="dc-label">📖 Mata Kuliah Utama</div>
+              <div class="dc-val">${dataJur.matkul}</div>
+            </div>
+          </div>
+          <div class="detail-prospek">
+            <div class="dp-title">💼 PROSPEK KARIER</div>
+            <div class="prospek-list">
+              ${dataJur.prospek.map(p=>`<span class="prospek-tag">${p}</span>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      // --- REKOMENDASI UNIVERSITAS ---
+      const provTujuan = profile.provTujuan || 'default';
+      const kotaTujuan = profile.kotaTujuan || '';
+      const univList   = DATA_UNIV[provTujuan] || DATA_UNIV['default'];
+
+      document.getElementById('univ-daerah-label').textContent =
+        `Berdasarkan tujuan kuliahmu: ${provTujuan}${kotaTujuan ? ' — ' + kotaTujuan : ''}`;
+
+      const univEl = document.getElementById('univ-grid');
+      univEl.innerHTML = '';
+      univList.forEach((u, i) => {
+        univEl.innerHTML += `
+          <div class="univ-card" style="animation-delay:${i*0.08}s">
+            <div class="univ-emoji">${u.emoji}</div>
+            <div class="univ-info">
+              <div class="univ-name">${u.nama}</div>
+              <div class="univ-kota">📍 ${u.kota}</div>
+              <div class="univ-desc">${u.desc}</div>
+              <span class="univ-tipe">${u.tipe}</span>
+            </div>
+          </div>`;
+      });
+    }
+
+    // -------- CONFETTI --------
+    function buatConfetti() {
+      const wrap   = document.getElementById('confetti-wrap');
+      wrap.innerHTML = '';
+      const warna  = ['#fbbf24','#60a5fa','#34d399','#f87171','#a78bfa','#fb923c'];
+      for (let i = 0; i < 30; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.cssText = `
+          left:${Math.random()*100}%;
+          top:${Math.random()*100}%;
+          background:${warna[Math.floor(Math.random()*warna.length)]};
+          animation-duration:${2+Math.random()*3}s;
+          animation-delay:${Math.random()*2}s;
+          width:${6+Math.random()*8}px;
+          height:${6+Math.random()*8}px;
+          border-radius:${Math.random()>0.5?'50%':'2px'};
+        `;
+        wrap.appendChild(el);
+      }
+    }
+
+    // -------- CETAK / SIMPAN PDF --------
+    function cetakHasil() {
+      window.print();
+    }
+
+
+    /* ====================================================
+       CEK SESI AKTIF — diletakkan di BAWAH setelah semua
+       fungsi selesai didefinisikan, agar initQuiz() dan
+       fungsi lain sudah tersedia saat dipanggil.
+    ==================================================== */
+    (function() {
+      const sess = localStorage.getItem('smr_session');
+      if (sess) {
+        const u = JSON.parse(sess);
+        const p = localStorage.getItem('smr_profile_' + u.email);
+        if (p) { showPage('quiz'); setTimeout(initQuiz, 100); }
+        else   { showPage('profile'); }
+      }
+    })();
+  </script>
+
+</body>
+</html>
